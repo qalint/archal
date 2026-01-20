@@ -1,0 +1,44 @@
+{
+  "name": "@qalint/archal",
+  "version": "1.0.0",
+  "description": "Find dead code and test gaps in real-time with @qalint/archal.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "format": "prettier --write \"src/**/*.{ts,js,json}\"",
+    "prepublishOnly": "npm run build",
+    "demo": "npm run build && cd demo && npm run demo",
+    "demo:dev": "npm run dev & cd demo && npm run demo"
+  },
+  "keywords": [
+    "coverage",
+    "runtime",
+    "instrumentation",
+    "qa",
+    "testing"
+  ],
+  "author": "Deepak Thapa (https://github.com/deepaksursa)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "istanbul-lib-instrument": "^5.1.0",
+    "source-map-support": "^0.5.21"
+  },
+  "devDependencies": {
+    "@types/istanbul-lib-instrument": "^1.7.8",
+    "@types/node": "^18.0.0",
+    "prettier": "^3.8.0",
+    "typescript": "^5.0.0"
+  },
+  "peerDependencies": {
+    "source-map-support": "^0.5.21"
+  }
+}

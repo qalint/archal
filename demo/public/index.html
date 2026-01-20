@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Runtime Coverage Demo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: block;
+            min-height: 600px;
+        }
+
+        .demo-section {
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .demo-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #ecf0f1;
+        }
+
+        .demo-card h3 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+            font-size: 1.2em;
+        }
+
+        .demo-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .demo-form input {
+            padding: 8px 12px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .demo-form button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .demo-form button:hover {
+            background: #2980b9;
+        }
+
+        .result-box {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .result-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        .status-active {
+            background: #27ae60;
+            color: white;
+        }
+
+        .status-inactive {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .loading {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="status-indicator" class="status-indicator status-inactive">
+        Coverage: Checking...
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Runtime Coverage Agent Demo</h1>
+            <p>Execute functions manually and watch coverage data update in real-time</p>
+        </div>
+
+        <div class="main-content">
+            <div class="demo-section">
+                <h2 class="section-title">Function Execution</h2>
+
+                <div class="demo-grid">
+                    <!-- User Service -->
+                    <div class="demo-card">
+                        <h3>User Service</h3>
+                        <div class="demo-form">
+                            <button onclick="executeFunction('getUsers')">Get All Users</button>
+                            <div id="getUsers-result" class="result-box" style="display: none;"></div>
+                        </div>
+
+                        <div class="demo-form">
+                            <input type="text" id="createUserName" placeholder="Name" value="John Doe">
+                            <input type="email" id="createUserEmail" placeholder="Email" value="john@example.com">
+                            <button onclick="executeFunction('createUser')">Create User</button>
+                            <div id="createUser-result" class="result-box" style="display: none;"></div>
+                        </div>
+
+                        <div class="demo-form">
+                            <input type="text" id="getUserId" placeholder="User ID" value="1">
+                            <button onclick="executeFunction('getUser')">Get User by ID</button>
+                            <div id="getUser-result" class="result-box" style="display: none;"></div>
+                        </div>
+
+                        <div class="demo-form">
+                            <input type="text" id="updateUserId" placeholder="User ID" value="1">
+                            <input type="text" id="updateUserName" placeholder="New Name" value="Jane Doe">
+                            <input type="email" id="updateUserEmail" placeholder="New Email" value="jane@example.com">
+                            <button onclick="executeFunction('updateUser')">Update User</button>
+                            <div id="updateUser-result" class="result-box" style="display: none;"></div>
+                        </div>
+
+                        <div class="demo-form">
+                            <input type="text" id="deleteUserId" placeholder="User ID" value="1">
+                            <button onclick="executeFunction('deleteUser')">Delete User</button>
+                            <div id="deleteUser-result" class="result-box" style="display: none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Auth Service -->
+                    <div class="demo-card">
+                        <h3>Auth Service</h3>
+
+                        <div class="demo-form">
+                            <input type="email" id="loginEmail" placeholder="Email" value="user@example.com">
+                            <input type="password" id="loginPassword" placeholder="Password" value="password123">
+                            <button onclick="executeFunction('login')">Login</button>
+                            <div id="login-result" class="result-box" style="display: none;"></div>
+                        </div>
+
+                        <div class="demo-form">
+                            <input type="text" id="registerName" placeholder="Name" value="New User">
+                            <input type="email" id="registerEmail" placeholder="Email" value="newuser@example.com">
+                            <input type="password" id="registerPassword" placeholder="Password" value="password123">
+                            <button onclick="executeFunction('register')">Register</button>
+                            <div id="register-result" class="result-box" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check coverage server status
+        async function checkCoverageStatus() {
+            try {
+                const response = await fetch('http://localhost:3002/api/coverage');
+
+                if (response.ok) {
+                    document.getElementById('status-indicator').className = 'status-indicator status-active';
+                    document.getElementById('status-indicator').textContent = 'Coverage: Active';
+                    return true;
+                }
+            } catch (error) {
+                // Network error
+                document.getElementById('status-indicator').className = 'status-indicator status-inactive';
+                document.getElementById('status-indicator').textContent = 'Demo: Running (Agent Offline)';
+                return false;
+            }
+
+            document.getElementById('status-indicator').className = 'status-indicator status-inactive';
+            document.getElementById('status-indicator').textContent = 'Status: Unknown';
+            return false;
+        }
+
+        // Execute demo functions
+        async function executeFunction(action) {
+            const resultDiv = document.getElementById(action + '-result');
+            const button = event.target;
+            const originalText = button.textContent;
+
+            resultDiv.style.display = 'none';
+            button.disabled = true;
+            button.textContent = 'Executing...';
+
+            try {
+                let response;
+                let method = 'GET';
+                let body = null;
+
+                switch (action) {
+                    case 'getUsers':
+                        response = await fetch('/api/demo/users');
+                        break;
+                    case 'createUser':
+                        method = 'POST';
+                        body = JSON.stringify({
+                            name: document.getElementById('createUserName').value,
+                            email: document.getElementById('createUserEmail').value
+                        });
+                        response = await fetch('/api/demo/users', { method, headers: { 'Content-Type': 'application/json' }, body });
+                        break;
+                    case 'getUser':
+                        response = await fetch(`/api/demo/users/${document.getElementById('getUserId').value}`);
+                        break;
+                    case 'updateUser':
+                        method = 'PUT';
+                        body = JSON.stringify({
+                            name: document.getElementById('updateUserName').value,
+                            email: document.getElementById('updateUserEmail').value
+                        });
+                        response = await fetch(`/api/demo/users/${document.getElementById('updateUserId').value}`, { method, headers: { 'Content-Type': 'application/json' }, body });
+                        break;
+                    case 'deleteUser':
+                        method = 'DELETE';
+                        response = await fetch(`/api/demo/users/${document.getElementById('deleteUserId').value}`, { method });
+                        break;
+                    case 'login':
+                        method = 'POST';
+                        body = JSON.stringify({
+                            email: document.getElementById('loginEmail').value,
+                            password: document.getElementById('loginPassword').value
+                        });
+                        response = await fetch('/api/demo/auth/login', { method, headers: { 'Content-Type': 'application/json' }, body });
+                        break;
+                    case 'register':
+                        method = 'POST';
+                        body = JSON.stringify({
+                            name: document.getElementById('registerName').value,
+                            email: document.getElementById('registerEmail').value,
+                            password: document.getElementById('registerPassword').value
+                        });
+                        response = await fetch('/api/demo/auth/register', { method, headers: { 'Content-Type': 'application/json' }, body });
+                        break;
+                }
+
+                const result = await response.json();
+
+                resultDiv.style.display = 'block';
+                resultDiv.className = result.success ? 'result-box result-success' : 'result-box result-error';
+                resultDiv.textContent = result.success ? JSON.stringify(result.data, null, 2) : result.error;
+
+            } catch (error) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'result-box result-error';
+                resultDiv.textContent = 'Network error: ' + error.message;
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+
+        // Initialize the page
+        async function init() {
+            await checkCoverageStatus();
+        }
+
+        // Start when page loads
+        init();
+    </script>
+</body>
+
+</html>

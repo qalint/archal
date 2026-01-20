@@ -1,0 +1,27 @@
+# Source
+src
+tsconfig.json
+.prettierrc
+.eslintrc*
+go.mod
+go.sum
+
+# Tests
+test
+**/*.test.ts
+**/*.spec.ts
+
+# CI/CD
+.github
+.gitlab-ci.yml
+.travis.yml
+
+# Demo
+demo
+
+node_modules
+
+
+# Local config
+.env
+*.log
